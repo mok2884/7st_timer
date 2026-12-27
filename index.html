@@ -365,22 +365,22 @@ const tq=sel=>tMiniEl.querySelector(sel);
 const tAt=(ms,f)=>tTo.push(setTimeout(f,ms));
 function tStop(){tTo.forEach(clearTimeout);tTo=[];$('tQr').style.display='none';const ph=$('tPh');ph.style.display='none';ph.classList.remove('scan')}
 /* ● で押す: 押すところに点と輪を出し、ボタンを一瞬へこませる */
-/* 押してから画面が変わるまでの間(ミリ秒)。押した印が先に出て、そのあと画面が動く */
-const TDLY=350;
+/* ● は押すところへ 0.35秒かけて移動する。着いたらボタンがへこみ、そのあと TDLY 待ってから画面が変わる */
+const TMOVE=350,TDLY=300;
 function tTap(el,hold,fn){if(typeof hold==='function'){fn=hold;hold=false}
   const r=el.getBoundingClientRect(),rp=$('tRp');rp.classList.toggle('hold',!!hold);
   Object.assign(rp.style,{display:'block',left:(r.left+r.width/2)+'px',top:(r.top+r.height/2)+'px'});
-  el.classList.add('pr');setTimeout(()=>el.classList.remove('pr'),180);
-  if(fn)tTo.push(setTimeout(fn,TDLY));
+  tTo.push(setTimeout(()=>{el.classList.add('pr');setTimeout(()=>el.classList.remove('pr'),180)},TMOVE));
+  if(fn)tTo.push(setTimeout(fn,TMOVE+TDLY));
 }
 const tPv=v=>{tq('[data-k=inputPreview]').textContent=v};
 function tMiniRun(kind){
   tStop();const rp=$('tRp');rp.style.display='none';
-  const L={qr:5600,set:5000,start:8200,zero:3600}[kind];
+  const L={qr:5600,set:5200,start:8600,zero:3600}[kind];
   if(kind==='qr'){
     tMs.set('000000');tPv('--:--:--');
     tAt(500,()=>tTap(tq('[data-k=qrBtn]')));
-    tAt(900,()=>{const r=tq('[data-k=display]').getBoundingClientRect(),q=$('tQr'),z=Math.round(r.width*.42);Object.assign(q.style,{display:'block',width:z+'px',height:z+'px',padding:Math.round(z*.06)+'px',left:(r.left+r.width/2-z/2)+'px',top:(r.top+r.height*.15)+'px'});rp.style.display='none'});
+    tAt(500+TMOVE+TDLY,()=>{const r=tq('[data-k=display]').getBoundingClientRect(),q=$('tQr'),z=Math.round(r.width*.42);Object.assign(q.style,{display:'block',width:z+'px',height:z+'px',padding:Math.round(z*.06)+'px',left:(r.left+r.width/2-z/2)+'px',top:(r.top+r.height*.15)+'px'});rp.style.display='none'});
     tAt(1700,()=>{const q=$('tQr').getBoundingClientRect(),m=tMiniEl.getBoundingClientRect(),ph=$('tPh');const px=Math.min(m.right+16,innerWidth-58);Object.assign(ph.style,{display:'block',left:px+'px',top:(q.top)+'px',transform:'translateX(60px)',opacity:'0'});ph.getBoundingClientRect();ph.style.transform='translateX(0)';ph.style.opacity='1'});
     tAt(2400,()=>$('tPh').classList.add('scan'));
   }
@@ -395,9 +395,9 @@ function tMiniRun(kind){
   if(kind==='start'){
     tMs.set('000130');tPv('00:01:30');
     tAt(600,()=>tTap(tq('.go')));
-    [1,2,3,4].forEach(i=>tAt(600+TDLY+i*1000,()=>tMs.set('0001'+(30+i))));
-    tAt(5100,()=>tTap(tq('.go')));
-    tAt(6400,()=>tTap(tq('.rz'),()=>tMs.set('000000')));
+    [1,2,3,4].forEach(i=>tAt(600+TMOVE+TDLY+i*1000,()=>tMs.set('0001'+(30+i))));
+    tAt(5300,()=>tTap(tq('.go')));
+    tAt(6600,()=>tTap(tq('.rz'),()=>tMs.set('000000')));
   }
   if(kind==='zero'){
     tMs.set('000134');tPv('00:01:30');
