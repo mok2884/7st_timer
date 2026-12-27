@@ -25,6 +25,7 @@ button:active{transform:scale(.95)}
 #lk span{position:relative}
 html.locked,html.locked body{touch-action:none;overscroll-behavior:none}
 #lblRow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%}
+#lblRow>span:last-child{justify-self:end;display:flex}
 #slaveLabel{font-size:30px;font-weight:700;text-align:center;font-family:Roboto,sans-serif}
 .s #slaveLabel,.c #slaveLabel{font-size:34px;font-weight:900}
 #topRow{width:100%;display:flex;justify-content:space-between;align-items:flex-start}
@@ -95,6 +96,66 @@ html.locked,html.locked body{touch-action:none;overscroll-behavior:none}
 .m #dbg,.m #err{margin-top:0}
 .m #dbg{color:#64748b}
 #qrBtn{justify-self:end;padding:7px 14px;font-size:15px;background:#475569;color:#fff;border-radius:8px}
+/* ===== 使い方(親機を開いたときに出る。スキップできる) =====
+   1〜2枚目はカード。3枚目からは、実際の画面の押すところを丸い波紋で示す */
+#tour{position:fixed;inset:0;z-index:10000;display:none;font-family:'Noto Sans JP',sans-serif}
+#tour.on{display:block}
+/* 使い方を出している間は、後ろの「7stで引き継ぐ」の画面を隠す(白い画面から透けて見えないように)。閉じたら出る */
+body.touring #ctl{visibility:hidden}
+#tDim{position:fixed;inset:0;background:rgba(248,250,252,.95)}
+#tHole{position:fixed;border-radius:10px;box-shadow:0 0 0 9999px rgba(248,250,252,.88),0 0 0 3px #0f172a;transition:all .35s ease;display:none}
+#tCard{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,90vw);background:#111827;border:1px solid #334155;border-radius:14px;padding:22px;text-align:center;color:#e2e8f0}
+#tCap{position:fixed;max-width:300px;background:#0f172a;color:#fff;font-size:17px;font-weight:700;padding:8px 14px;border-radius:9px;display:none;transition:all .35s ease;white-space:nowrap}
+.tSm{font-size:14px;color:#94a3b8;line-height:1.6}
+/* 1枚目だけ: 白っぽい半透明に黒い字(ぼかしは使わない) */
+#tCard.lt{left:0;top:0;transform:none;width:100%;height:100%;box-sizing:border-box;border:none;border-radius:0;background:rgba(248,250,252,.95);color:#0f172a;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.tL1{font-size:15px;color:#475569;margin-bottom:6px}
+.tUl{margin:0 0 18px;padding:0;list-style:none;font-size:34px;font-weight:700;line-height:1.5;color:#0f172a;text-align:left}
+.tUl li::before{content:'・'}
+.tNote{font-size:18px;line-height:1.6;color:#b91c1c;font-weight:700;text-align:center}
+.tNote b{color:#b91c1c}
+.tBig{font-size:26px;font-weight:700;color:#f1f5f9;margin:8px 0}
+.tWarn{font-size:14px;color:#fbbf24;line-height:1.6}
+.tK{position:relative;overflow:hidden;display:inline-block;border:1px solid #475569;border-radius:8px;padding:10px 20px;font-size:20px;font-weight:700;background:#1e293b;color:#f1f5f9;margin:14px 0 6px}
+.tK i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.3);animation:tFill 3s infinite}
+.tK span{position:relative}
+@keyframes tFill{0%,15%{width:0}60%,85%{width:100%}86%,100%{width:0}}
+/* 押すところの印: 白い点と広がる輪(指の絵は使わない) */
+.tRp{position:fixed;z-index:3;width:0;height:0;pointer-events:none;transition:all .35s ease;display:none}
+.tRp::before{content:'';position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.95);box-shadow:0 0 0 3px #0f172a}
+.tRp::after{content:'';position:absolute;left:-24px;top:-24px;width:48px;height:48px;border-radius:50%;border:3px solid #fff;animation:tRing 1.2s ease-out infinite}
+.tRp.hold::after{animation:none;opacity:.9}
+@keyframes tRing{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.4);opacity:0}}
+/* 3枚目から: 白い画面の真ん中に、ひと回り小さいタイマーの操作画面(見本)を置き、押すところを ● で示す */
+#tMini{position:fixed;left:50%;top:46%;transform-origin:center;pointer-events:none;display:none}
+#tMini.on{display:block}
+#tMini .container{margin:0;background:#0b1120;border-radius:18px;padding:18px;box-shadow:0 6px 30px rgba(15,23,42,.35)}
+#tMini .pr{filter:brightness(1.6);transform:scale(.94)}
+#tMini button{transition:transform .12s,filter .12s}
+#tQr{position:fixed;display:none;box-sizing:border-box;background:#fff;border-radius:8px;box-shadow:0 4px 16px rgba(15,23,42,.35)}
+#tQr img{width:100%;height:100%;display:block}
+#tPh{position:fixed;display:none;width:46px;height:82px;border:4px solid #0f172a;border-radius:10px;background:#1e293b;transition:transform .6s ease,opacity .3s}
+#tPh i{position:absolute;left:6px;right:6px;height:3px;background:#22c55e;top:20%;opacity:0}
+#tPh.scan i{animation:tScan 1s ease-in-out 2}
+@keyframes tScan{0%{top:20%;opacity:1}50%{top:78%;opacity:1}100%{top:20%;opacity:1}}
+#tCapTop{position:fixed;left:50%;bottom:84px;top:auto;transform:translateX(-50%);font-size:min(22px,4.8vw);font-weight:700;color:#0f172a;white-space:nowrap;display:none}
+#tBar{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;width:min(520px,92vw);display:flex;justify-content:space-between;align-items:center}
+#tBack{display:none!important}
+#tNext{min-width:90px}
+#tBar button{border-radius:8px;padding:10px 20px;font-size:16px;font-weight:700}
+#tBack{background:transparent;border:1px solid #64748b;color:#cbd5e1}
+#tNext{background:#f8f8f4;color:#000;border:none}
+#tDots{display:flex;gap:7px}
+#tDots i{width:8px;height:8px;border-radius:50%;background:#475569;display:block}
+#tDots i.on{background:#f8fafc}
+/* スキップは上の右(いちばん押すところ)。よくあるアプリと同じ、白地になじむ丸いボタン */
+#tSkip{position:fixed;right:14px;top:14px;background:#fff;border:2px solid #cbd5e1;color:#334155;font-size:min(44px,9vw);font-weight:700;padding:min(26px,5.5vw) min(70px,9vw);border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px rgba(15,23,42,.16)}
+#tSkip:active{background:#f1f5f9}
+#tBack{border-color:#94a3b8!important;color:#334155!important}
+#tNext{background:#0f172a!important;color:#fff!important}
+#tDots i{background:#cbd5e1!important}#tDots i.on{background:#0f172a!important}
+#tNo{position:fixed;left:0;right:0;bottom:78px;display:none;justify-content:center;align-items:center;gap:6px;color:#334155;font-size:15px;font-weight:700}
+#helpBtn{justify-self:end;margin-left:6px;padding:7px 12px;font-size:15px;background:#334155;color:#fff;border-radius:8px}
 #qrOv{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;justify-content:center;align-items:center;z-index:9000}
 #qrOv img{max-width:80vmin;max-height:80vmin;background:#fff;padding:16px;border-radius:12px;color:#000}
 *{touch-action:manipulation}
@@ -104,6 +165,8 @@ html{overflow:hidden}
 </head>
 <body>
 <div id="tap" style="position:fixed;inset:0;background:rgba(15,23,42,.8);display:none;justify-content:center;align-items:center;z-index:9999;cursor:pointer"><div style="color:#fff;font-size:30px;font-weight:bold;text-align:center">TAP HERE</div></div>
+<div id="tour"><div id="tDim"></div><div id="tHole"></div><div class="tRp" id="tRp"></div><div id="tCard"></div><div id="tCap"></div><div id="tMini"></div><div id="tQr"><img src="qr.png" alt=""></div><div id="tPh"><i></i></div><div id="tCapTop"></div><label id="tNo"><input type="checkbox" id="tNoC">次から出さない</label><button id="tSkip">説明をスキップ</button>
+<div id="tBar"><span style="min-width:90px"></span><button id="tBack">戻る</button><div id="tDots"></div><button id="tNext">次へ</button></div></div>
 <div id="qrOv" onclick="qrShow(0)"><img src="qr.png" alt="qr.png がありません"></div>
 <div id="ctl"><div><div id="ctlText" style="font-size:30px;margin-bottom:24px"></div><div id="ctlBtn"><div id="ctlFill"></div><span>7stで引き継ぐ</span></div><div id="ctlHint" style="font-size:26px;margin-top:20px;color:#94a3b8">長押し</div></div></div>
 <div class="container">
@@ -111,7 +174,7 @@ html{overflow:hidden}
 <div id="topRow"><button id="pinBtn" onclick="pinToggle()" aria-label="PIN"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6z"/><path d="M12 14v7"/></svg></button></div>
 <div id="modeRow"><button id="mT"><div class="mf"></div><span>TIMER</span><span class="dot">●</span></button><button id="mR"><div class="mf"></div><span>REALTIME</span><span class="dot">○</span></button></div>
 <div id="display"></div>
-<div id="lblRow"><span></span><div id="slaveLabel">REAL TIME / TIMER 7st</div><button id="qrBtn" onclick="qrShow(1)">QR</button></div>
+<div id="lblRow"><span></span><div id="slaveLabel">REAL TIME / TIMER 7st</div><span><button id="qrBtn" onclick="qrShow(1)">QR</button><button id="helpBtn" aria-label="使い方">?</button></span></div>
 <div id="cueInfo"><div id="cueLabel">--</div><div id="cueTimeRow"><span id="cueTargetTime">--:--</span><span id="cueRemain">--:--</span></div></div>
 <span id="stRow"><div id="status" class="wait">CONNECTING...</div><div id="lk"><div id="lkFill"></div><span id="lkT">LOCK</span></div></span>
 <div id="dbg"><span id="sy"></span><span id="wl"></span></div>
@@ -245,7 +308,137 @@ const exact=()=>T.running?Math.min(359999,Math.max(0,Math.round((now()-T.base))/
 function err(m){if(role!=='master')return;$('err').textContent=new Date().toTimeString().slice(0,8)+' '+m}
 const bad=e=>err('ERR '+(e.code||e.message));
 const setSt=(t,c)=>{$('status').textContent=t;$('status').className=c};
-if(role!=='master')$('qrBtn').style.display='none';
+if(role!=='master'){$('qrBtn').style.display='none';$('helpBtn').style.display='none'}
+/* ===== 使い方 ===== */
+const TOUR=[
+ {card:'<ul class="tUl"><li>MZスタッフが</li><li>7stで使う</li><li>他の場所で使わない</li></ul><div class="tNote">現在7stで使っているタイマーが<br>変わってしまいます</div>',light:1},
+ {card:'<div class="tK" id="tKb"><i></i><span>7stで引き継ぐ</span></div><div class="tBig" style="font-size:30px;color:#0f172a">長押し</div>',hold:'#tKb',light:1},
+ {mini:'qr',cap:'ブースに置く端末で読み取る'},
+ {mini:'set',cap:''},
+ {mini:'start',cap:''},
+ {mini:'zero',cap:''}
+];
+let tN=0,tTimer=null,tI=0,tPreOrg=null;
+document.body.appendChild($('tour'));
+/* ● は見本の画面より手前に */
+$('tour').appendChild($('tRp'));
+/* 見せるだけ: 打った数字を入力の欄に出し、TIME SET で枠へ飛んでいく様子(本当のタイマーは変えない) */
+function tPre(v){const e=$('inputPreview');if(tPreOrg===null)tPreOrg=e.textContent;e.textContent=v||tPreOrg}
+function tPreEnd(){if(tPreOrg!==null){$('inputPreview').textContent=tPreOrg;tPreOrg=null}}
+function tFly(){
+  const a=$('inputPreview').getBoundingClientRect(),b=$('display').getBoundingClientRect();
+  const f=document.createElement('div');f.textContent='00:01:00';
+  f.style.cssText='position:fixed;z-index:10001;pointer-events:none;color:#ef4444;font:700 '+Math.round(a.height*.8)+'px monospace;left:'+a.left+'px;top:'+a.top+'px;width:'+a.width+'px;text-align:center;transition:all .7s ease;opacity:1';
+  document.body.appendChild(f);f.getBoundingClientRect();
+  Object.assign(f.style,{left:b.left+'px',top:(b.top+b.height*.25)+'px',width:b.width+'px',fontSize:Math.round(b.height*.45)+'px',opacity:'0'});
+  setTimeout(()=>f.remove(),800);
+}
+function tPlace(sel){
+  const el=document.querySelector(sel);if(!el)return;
+  const r=el.getBoundingClientRect(),pad=6,h=$('tHole'),rp=$('tRp'),c=$('tCap');
+  Object.assign(h.style,{display:'block',left:(r.left-pad)+'px',top:(r.top-pad)+'px',width:(r.width+pad*2)+'px',height:(r.height+pad*2)+'px'});
+  Object.assign(rp.style,{display:'block',left:(r.left+r.width/2)+'px',top:(r.top+r.height/2)+'px'});
+  c.style.display='block';
+  const cw=c.offsetWidth,ch=c.offsetHeight;
+  let x=r.left+r.width/2-cw/2,y=r.top-ch-14;if(y<50)y=r.bottom+14;
+  x=Math.max(10,Math.min(innerWidth-cw-10,x));c.style.left=x+'px';c.style.top=y+'px';
+}
+let tMs=null,tTo=[],tMiniEl=null;
+/* 見本の画面を作る: 本物の操作画面を写して小さくする。見た目のため id は残す(使い方はページの最後に置くので、$() は本物を先に見つける) */
+function tMiniBuild(){
+  const box=$('tMini');box.innerHTML='';
+  const c=document.querySelector('.container').cloneNode(true);
+  c.querySelectorAll('[id]').forEach(e=>{e.dataset.k=e.id});
+  c.querySelectorAll('[onclick]').forEach(e=>e.removeAttribute('onclick'));
+  ['ghost','err','dbg','mon'].forEach(k=>{const e=c.querySelector('[data-k='+k+']');if(e)e.style.display='none'});
+  const d=c.querySelector('[data-k=display]');d.innerHTML='';
+  box.appendChild(c);box.classList.add('on');box.style.transform='translate(-50%,-50%)';
+  tMs=seg7(d);tMs.colon(true);
+  const r=c.getBoundingClientRect();
+  const k=Math.min(innerWidth*.5/r.width,(innerHeight-300)/r.height*.8,.6);
+  box.style.transform='translate(-50%,-50%) scale('+k+')';
+  tMiniEl=c;
+}
+const tq=sel=>tMiniEl.querySelector(sel);
+const tAt=(ms,f)=>tTo.push(setTimeout(f,ms));
+function tStop(){tTo.forEach(clearTimeout);tTo=[];$('tQr').style.display='none';const ph=$('tPh');ph.style.display='none';ph.classList.remove('scan')}
+/* ● で押す: 押すところに点と輪を出し、ボタンを一瞬へこませる */
+function tTap(el,hold){
+  const r=el.getBoundingClientRect(),rp=$('tRp');rp.classList.toggle('hold',!!hold);
+  Object.assign(rp.style,{display:'block',left:(r.left+r.width/2)+'px',top:(r.top+r.height/2)+'px'});
+  el.classList.add('pr');setTimeout(()=>el.classList.remove('pr'),180);
+}
+const tPv=v=>{tq('[data-k=inputPreview]').textContent=v};
+function tMiniRun(kind){
+  tStop();const rp=$('tRp');rp.style.display='none';
+  const L={qr:5600,set:5600,start:6200,zero:3600}[kind];
+  if(kind==='qr'){
+    tMs.set('000000');tPv('--:--:--');
+    tAt(500,()=>tTap(tq('[data-k=qrBtn]')));
+    tAt(900,()=>{const r=tq('[data-k=display]').getBoundingClientRect(),q=$('tQr'),z=Math.round(r.width*.42);Object.assign(q.style,{display:'block',width:z+'px',height:z+'px',padding:Math.round(z*.06)+'px',left:(r.left+r.width/2-z/2)+'px',top:(r.top+r.height*.15)+'px'});rp.style.display='none'});
+    tAt(1700,()=>{const q=$('tQr').getBoundingClientRect(),m=tMiniEl.getBoundingClientRect(),ph=$('tPh');const px=Math.min(m.right+16,innerWidth-58);Object.assign(ph.style,{display:'block',left:px+'px',top:(q.top)+'px',transform:'translateX(60px)',opacity:'0'});ph.getBoundingClientRect();ph.style.transform='translateX(0)';ph.style.opacity='1'});
+    tAt(2400,()=>$('tPh').classList.add('scan'));
+  }
+  if(kind==='set'){
+    tMs.set('000000');tPv('--:--:--');
+    const kb=n=>tq('.keypad button:nth-child('+n+')');
+    tAt(500,()=>{tTap(kb(1));tPv('00:00:01')});
+    tAt(1200,()=>{tTap(kb(3));tPv('00:00:13')});
+    tAt(1900,()=>{tTap(kb(11));tPv('00:01:30')});
+    tAt(2800,()=>{tTap(tq('.set'));
+      const a=tq('[data-k=inputPreview]').getBoundingClientRect(),b=tq('[data-k=display]').getBoundingClientRect();
+      const f=document.createElement('div');f.textContent='00:01:30';
+      f.style.cssText='position:fixed;z-index:10002;pointer-events:none;color:#ef4444;font:700 '+Math.round(a.height*.8)+'px monospace;left:'+a.left+'px;top:'+a.top+'px;width:'+a.width+'px;text-align:center;transition:all .6s ease';
+      $('tour').appendChild(f);f.getBoundingClientRect();
+      Object.assign(f.style,{left:b.left+'px',top:(b.top+b.height*.3)+'px',width:b.width+'px',fontSize:Math.round(b.height*.4)+'px',opacity:'0'});
+      tTo.push(setTimeout(()=>{f.remove();tMs.set('000130')},620));
+    });
+  }
+  if(kind==='start'){
+    tMs.set('000130');tPv('00:01:30');
+    tAt(600,()=>tTap(tq('.go')));
+    [1,2,3,4].forEach(i=>tAt(600+i*1000,()=>tMs.set('0001'+(30+i))));
+    tAt(5000,()=>tTap(tq('.go')));
+  }
+  if(kind==='zero'){
+    tMs.set('000134');tPv('00:01:30');
+    tAt(700,()=>{tTap(tq('.rz'));tMs.set('000000')});
+  }
+  tAt(L,()=>tMiniRun(kind));
+}
+function tDraw(){
+  clearInterval(tTimer);tPreEnd();tStop();const st=TOUR[tN];
+  $('tDots').innerHTML=TOUR.map((_,i)=>'<i class="'+(i===tN?'on':'')+'"></i>').join('');
+  $('tBack').style.visibility=tN?'visible':'hidden';
+  $('tNext').textContent=tN===TOUR.length-1?'はじめる':'次へ';
+  $('tNo').style.display=tN===TOUR.length-1?'flex':'none';
+  const rp=$('tRp');rp.classList.remove('hold');
+  $('tMini').classList.remove('on');$('tCapTop').style.display='none';
+  if(st.mini){
+    $('tCard').style.display='none';$('tCard').classList.remove('lt');$('tDim').style.display='block';$('tour').classList.add('lt-on');
+    $('tHole').style.display='none';$('tCap').style.display='none';
+    $('tCapTop').textContent=st.cap;$('tCapTop').style.display=st.cap?'block':'none';
+    tMiniBuild();tMiniRun(st.mini);
+  }else if(st.card){
+    $('tCard').style.display='block';$('tCard').innerHTML=st.card;$('tCard').classList.toggle('lt',!!st.light);$('tour').classList.toggle('lt-on',!!st.light);$('tDim').style.display=st.light?'none':'block';
+    $('tHole').style.display='none';$('tCap').style.display='none';rp.style.display='none';
+    if(st.hold){const k=$('tKb').getBoundingClientRect();rp.classList.add('hold');Object.assign(rp.style,{display:'block',left:(k.left+k.width*.7)+'px',top:(k.top+k.height/2)+'px'})}
+  }else{
+    $('tCard').style.display='none';$('tCard').classList.remove('lt');$('tDim').style.display='none';$('tour').classList.remove('lt-on');
+    $('tCap').textContent=st.cap;tI=0;
+    const go=()=>{tPlace(st.seq[tI]);if(st.pre)tPre(st.pre[tI]);if(st.fly===tI)tFly()};
+    go();
+    if(st.seq.length>1)tTimer=setInterval(()=>{tI=(tI+1)%st.seq.length;go()},1000);
+  }
+}
+function tourOpen(){tN=0;$('tour').classList.add('on');document.body.classList.add('touring');$('tNoC').checked=false;tDraw()}
+function tourClose(){document.body.classList.remove('touring');clearInterval(tTimer);tPreEnd();tStop();$('tMini').classList.remove('on');$('tMini').innerHTML='';$('tour').classList.remove('on');if($('tNoC').checked){try{localStorage.setItem('tourOff','1')}catch(e){}}}
+$('tNext').onclick=()=>{if(tN<TOUR.length-1){tN++;tDraw()}else tourClose()};
+$('tBack').onclick=()=>{if(tN){tN--;tDraw()}};
+$('tSkip').onclick=tourClose;
+$('helpBtn').onclick=tourOpen;
+addEventListener('resize',()=>{if($('tour').classList.contains('on'))tDraw()});
+if(role==='master'){let off=null;try{off=localStorage.getItem('tourOff')}catch(e){}if(!off)setTimeout(tourOpen,600)}
 if(role==='master'){const m=$('mon');m.appendChild($('ghost'));m.appendChild($('err'));m.appendChild($('dbg'));m.appendChild($('status'))}
 
 /* 接続と時計のずれ */
