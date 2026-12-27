@@ -114,6 +114,9 @@ body.touring #ctl{visibility:hidden}
 .tUl li::before{content:'・'}
 .tNote{font-size:18px;line-height:1.6;color:#b91c1c;font-weight:700;text-align:center}
 .tNote b{color:#b91c1c}
+/* 1枚目の下の小さい注意(目立たせすぎない) */
+.tSub{margin:22px 0 0;padding:0;list-style:none;font-size:15px;font-weight:500;line-height:1.7;color:#64748b;text-align:left}
+.tSub li::before{content:'・'}
 .tBig{font-size:26px;font-weight:700;color:#f1f5f9;margin:8px 0}
 .tWarn{font-size:14px;color:#fbbf24;line-height:1.6}
 .tK{position:relative;overflow:hidden;display:inline-block;border:1px solid #475569;border-radius:8px;padding:10px 20px;font-size:20px;font-weight:700;background:#1e293b;color:#f1f5f9;margin:14px 0 6px}
@@ -311,12 +314,11 @@ const setSt=(t,c)=>{$('status').textContent=t;$('status').className=c};
 if(role!=='master'){$('qrBtn').style.display='none';$('helpBtn').style.display='none'}
 /* ===== 使い方 ===== */
 const TOUR=[
- {card:'<ul class="tUl"><li>MZスタッフが</li><li>7stで使う</li><li>他の場所で使わない</li></ul><div class="tNote">現在7stで使っているタイマーが<br>変わってしまいます</div>',light:1},
+ {card:'<ul class="tUl"><li>MZスタッフが</li><li>7stで使う</li><li>他の場所で使わない</li></ul><div class="tNote">現在7stで使っているタイマーが<br>変わってしまいます</div><ul class="tSub"><li>ネット環境が必要</li><li>コードをのぞき見しない</li></ul>',light:1},
  {card:'<div class="tK" id="tKb"><i></i><span>7stで引き継ぐ</span></div><div class="tBig" style="font-size:30px;color:#0f172a">長押し</div>',hold:'#tKb',light:1},
- {mini:'qr',cap:'ブースに置く端末で読み取る'},
+ {mini:'qr',cap:'QRを押して、ブースに置く端末で読み取る'},
  {mini:'set',cap:''},
- {mini:'start',cap:''},
- {mini:'zero',cap:''}
+ {mini:'start',cap:''}
 ];
 let tN=0,tTimer=null,tI=0,tPreOrg=null;
 document.body.appendChild($('tour'));
@@ -371,7 +373,7 @@ function tTap(el,hold){
 const tPv=v=>{tq('[data-k=inputPreview]').textContent=v};
 function tMiniRun(kind){
   tStop();const rp=$('tRp');rp.style.display='none';
-  const L={qr:5600,set:5600,start:6200,zero:3600}[kind];
+  const L={qr:5600,set:5000,start:8200,zero:3600}[kind];
   if(kind==='qr'){
     tMs.set('000000');tPv('--:--:--');
     tAt(500,()=>tTap(tq('[data-k=qrBtn]')));
@@ -385,20 +387,14 @@ function tMiniRun(kind){
     tAt(500,()=>{tTap(kb(1));tPv('00:00:01')});
     tAt(1200,()=>{tTap(kb(3));tPv('00:00:13')});
     tAt(1900,()=>{tTap(kb(11));tPv('00:01:30')});
-    tAt(2800,()=>{tTap(tq('.set'));
-      const a=tq('[data-k=inputPreview]').getBoundingClientRect(),b=tq('[data-k=display]').getBoundingClientRect();
-      const f=document.createElement('div');f.textContent='00:01:30';
-      f.style.cssText='position:fixed;z-index:10002;pointer-events:none;color:#ef4444;font:700 '+Math.round(a.height*.8)+'px monospace;left:'+a.left+'px;top:'+a.top+'px;width:'+a.width+'px;text-align:center;transition:all .6s ease';
-      $('tour').appendChild(f);f.getBoundingClientRect();
-      Object.assign(f.style,{left:b.left+'px',top:(b.top+b.height*.3)+'px',width:b.width+'px',fontSize:Math.round(b.height*.4)+'px',opacity:'0'});
-      tTo.push(setTimeout(()=>{f.remove();tMs.set('000130')},620));
-    });
+    tAt(2800,()=>{tTap(tq('.set'));tMs.set('000130')});
   }
   if(kind==='start'){
     tMs.set('000130');tPv('00:01:30');
     tAt(600,()=>tTap(tq('.go')));
     [1,2,3,4].forEach(i=>tAt(600+i*1000,()=>tMs.set('0001'+(30+i))));
     tAt(5000,()=>tTap(tq('.go')));
+    tAt(6200,()=>{tTap(tq('.rz'));tMs.set('000000')});
   }
   if(kind==='zero'){
     tMs.set('000134');tPv('00:01:30');
@@ -436,6 +432,8 @@ function tourClose(){document.body.classList.remove('touring');clearInterval(tTi
 $('tNext').onclick=()=>{if(tN<TOUR.length-1){tN++;tDraw()}else tourClose()};
 $('tBack').onclick=()=>{if(tN){tN--;tDraw()}};
 $('tSkip').onclick=tourClose;
+/* 画面のどこをタップしても次へ(スキップ・下の並び・次から出さない は除く) */
+$('tour').addEventListener('click',e=>{if(e.target.closest('#tSkip,#tBar,#tNo'))return;$('tNext').click()});
 $('helpBtn').onclick=tourOpen;
 addEventListener('resize',()=>{if($('tour').classList.contains('on'))tDraw()});
 if(role==='master'){let off=null;try{off=localStorage.getItem('tourOff')}catch(e){}if(!off)setTimeout(tourOpen,600)}
