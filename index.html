@@ -365,10 +365,13 @@ const tq=sel=>tMiniEl.querySelector(sel);
 const tAt=(ms,f)=>tTo.push(setTimeout(f,ms));
 function tStop(){tTo.forEach(clearTimeout);tTo=[];$('tQr').style.display='none';const ph=$('tPh');ph.style.display='none';ph.classList.remove('scan')}
 /* ● で押す: 押すところに点と輪を出し、ボタンを一瞬へこませる */
-function tTap(el,hold){
+/* 押してから画面が変わるまでの間(ミリ秒)。押した印が先に出て、そのあと画面が動く */
+const TDLY=350;
+function tTap(el,hold,fn){if(typeof hold==='function'){fn=hold;hold=false}
   const r=el.getBoundingClientRect(),rp=$('tRp');rp.classList.toggle('hold',!!hold);
   Object.assign(rp.style,{display:'block',left:(r.left+r.width/2)+'px',top:(r.top+r.height/2)+'px'});
   el.classList.add('pr');setTimeout(()=>el.classList.remove('pr'),180);
+  if(fn)tTo.push(setTimeout(fn,TDLY));
 }
 const tPv=v=>{tq('[data-k=inputPreview]').textContent=v};
 function tMiniRun(kind){
@@ -384,17 +387,17 @@ function tMiniRun(kind){
   if(kind==='set'){
     tMs.set('000000');tPv('--:--:--');
     const kb=n=>tq('.keypad button:nth-child('+n+')');
-    tAt(500,()=>{tTap(kb(1));tPv('00:00:01')});
-    tAt(1200,()=>{tTap(kb(3));tPv('00:00:13')});
-    tAt(1900,()=>{tTap(kb(11));tPv('00:01:30')});
-    tAt(2800,()=>{tTap(tq('.set'));tMs.set('000130')});
+    tAt(500,()=>tTap(kb(1),()=>tPv('00:00:01')));
+    tAt(1200,()=>tTap(kb(3),()=>tPv('00:00:13')));
+    tAt(1900,()=>tTap(kb(11),()=>tPv('00:01:30')));
+    tAt(2800,()=>tTap(tq('.set'),()=>tMs.set('000130')));
   }
   if(kind==='start'){
     tMs.set('000130');tPv('00:01:30');
     tAt(600,()=>tTap(tq('.go')));
-    [1,2,3,4].forEach(i=>tAt(600+i*1000,()=>tMs.set('0001'+(30+i))));
-    tAt(5000,()=>tTap(tq('.go')));
-    tAt(6200,()=>{tTap(tq('.rz'));tMs.set('000000')});
+    [1,2,3,4].forEach(i=>tAt(600+TDLY+i*1000,()=>tMs.set('0001'+(30+i))));
+    tAt(5100,()=>tTap(tq('.go')));
+    tAt(6400,()=>tTap(tq('.rz'),()=>tMs.set('000000')));
   }
   if(kind==='zero'){
     tMs.set('000134');tPv('00:01:30');
